@@ -12,13 +12,13 @@
 
 #include <vdr/thread.h>
 #include <vdr/recording.h>
- 
+
 #include "server/connectionHTTP.h"
 #include "server/menuHTTP.h"
 #include "server/server.h"
 #include "server/setup.h"
 
-cConnectionHTTP::cConnectionHTTP(void): 
+cConnectionHTTP::cConnectionHTTP(void):
 		cServerConnection("HTTP"),
 		m_Status(hsRequest),
 		m_StreamType((eStreamType)StreamdevServerSetup.HTTPStreamType),
@@ -33,7 +33,7 @@ cConnectionHTTP::cConnectionHTTP(void):
 	m_Dpid[0] = m_Dpid[1] = 0;
 }
 
-cConnectionHTTP::~cConnectionHTTP() 
+cConnectionHTTP::~cConnectionHTTP()
 {
 	SetStreamer(NULL);
 	delete m_RecPlayer;
@@ -45,7 +45,7 @@ bool cConnectionHTTP::CanAuthenticate(void)
 	return opt_auth != NULL;
 }
 
-bool cConnectionHTTP::Command(char *Cmd) 
+bool cConnectionHTTP::Command(char *Cmd)
 {
 	Dprintf("command %s\n", Cmd);
 	switch (m_Status) {
@@ -133,7 +133,7 @@ bool cConnectionHTTP::Command(char *Cmd)
 	return false; // ??? shouldn't happen
 }
 
-bool cConnectionHTTP::ProcessRequest(void) 
+bool cConnectionHTTP::ProcessRequest(void)
 {
 	// keys for Headers() hash
 	const static std::string AUTH_TYPE("AUTH_TYPE");
@@ -279,7 +279,7 @@ bool cConnectionHTTP::ProcessRequest(void)
 
 			int64_t from, to;
 			bool hasRange = ParseRange(from, to);
-			
+
 			cStreamdevRecStreamer* recStreamer;
 			if (from == 0 && hasRange && m_ReplayFakeRange) {
 				recStreamer = new cStreamdevRecStreamer(this, m_RecPlayer, m_StreamType, m_ReplayPos, m_Apid[0] ? m_Apid : NULL, m_Dpid[0] ? m_Dpid : NULL);
@@ -355,12 +355,13 @@ bool cConnectionHTTP::HttpResponse(int Code, bool Last, const char* ContentType,
 	}
 	if (rc && ContentType)
 		rc = Respond("Content-Type: %s", true, ContentType);
-	
+
 	if (rc)
 		rc = Respond("Connection: close")
 			&& Respond("Pragma: no-cache")
 			&& Respond("Cache-Control: no-cache")
-			&& Respond("Server: VDR-%s / streamdev-server-%s", true, VDRVERSION, VERSION);
+			&& Respond("Server: VDR-%s / streamdev-server-%s", true, VDRVERSION, VERSION)
+      && Respond("Access-Control-Allow-Origin: *");
 
 	time_t t = time(NULL);
 	struct tm *gmt = gmtime(&t);
@@ -417,7 +418,7 @@ bool cConnectionHTTP::ParseRange(int64_t &From, int64_t &To) const
 	return false;
 }
 
-void cConnectionHTTP::Flushed(void) 
+void cConnectionHTTP::Flushed(void)
 {
 	if (m_Status != hsBody)
 		return;
@@ -595,7 +596,7 @@ RecPlayer* cConnectionHTTP::RecPlayerFromString(const char *FileBase, const char
 	return recPlayer;
 }
 
-bool cConnectionHTTP::ProcessURI(const std::string& PathInfo) 
+bool cConnectionHTTP::ProcessURI(const std::string& PathInfo)
 {
 	std::string filespec, fileext;
 	size_t file_pos = PathInfo.rfind('/');
