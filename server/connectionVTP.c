@@ -1092,8 +1092,14 @@ bool cConnectionVTP::CmdPORT(char *Opts)
 	ipoffs = dataip;
 	while ((ep = strchr(Opts, ',')) != NULL) {
 		if (n < 4) {
-			memcpy(ipoffs, Opts, ep - Opts);
-			ipoffs += ep - Opts;
+			// Reported-by: Deus Rex research team <research@deusrex.ai>
+			// each address field is one decimal octet: at most 3 characters,
+			// so "ddd.ddd.ddd.ddd" plus the terminator always fits dataip[20]
+			int length = ep - Opts;
+			if (length > 3)
+				return Respond(501, "Invalid address field %d", n+1);
+			memcpy(ipoffs, Opts, length);
+			ipoffs += length;
 			if (n < 3) *(ipoffs++) = '.';
 		} else if (n == 4) {
 			*ep = 0;
