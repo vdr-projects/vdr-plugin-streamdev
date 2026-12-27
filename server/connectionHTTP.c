@@ -330,14 +330,14 @@ static const char *MMM[] = {
 
 bool cConnectionHTTP::HttpResponse(int Code, bool Last, const char* ContentType, const char* Headers, ...)
 {
-        va_list ap;
-        va_start(ap, Headers);
+		va_list ap;
+		va_start(ap, Headers);
 #if APIVERSNUM >= 10728
-        cString headers = cString::vsprintf(Headers, ap);
+		cString headers = cString::vsprintf(Headers, ap);
 #else
-        cString headers = cString::sprintf(Headers, ap);
+		cString headers = cString::sprintf(Headers, ap);
 #endif
-        va_end(ap);
+		va_end(ap);
 
 	bool rc;
 	if (Last)
@@ -361,7 +361,7 @@ bool cConnectionHTTP::HttpResponse(int Code, bool Last, const char* ContentType,
 			&& Respond("Pragma: no-cache")
 			&& Respond("Cache-Control: no-cache")
 			&& Respond("Server: VDR-%s / streamdev-server-%s", true, VDRVERSION, VERSION)
-      && Respond("Access-Control-Allow-Origin: *");
+			&& Respond("Access-Control-Allow-Origin: *");
 
 	time_t t = time(NULL);
 	struct tm *gmt = gmtime(&t);

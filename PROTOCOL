@@ -31,7 +31,7 @@ TODO:
 Response Code Summary
 
 Code  Meaning
-220   Last command ok / connection ready
+220   Last command OK / connection ready
 221   Service is closing the connection afterwards
 500   The command was not recognized
 501   The parameters couldn't be interpreted correctly
@@ -54,18 +54,18 @@ Description:   Upon connection to the server (which usually listens at port
 
 Command:       CAPS <Capability>
 Responses:     220 - This capability is known and will be used from now on.
-               561 - This capability is unknown, try anotherone
+               561 - This capability is unknown, try another one
 Description:   This command tells the server to serve media data in a specific
     format, like "PES" (for MPEG2-PES) or "TS" (for MPEG2-TS). A client can 
     do several CAPS commands until the server accepts one. So a client should
-    try all formats it can handle, descending from the most preffered one. If
+    try all formats it can handle, descending from the most preferred one. If
     no such command is sent, streaming is defaulted to PES.
     Capabilities currently used:
       TS       Transport Stream (all PIDs belonging to a channel)
       TSPIDS   Only in conjunction with TS: Stream PIDs separately upon request
                (this enables the ADDP/DELP commands)
       PES      Program Elementary stream (Video and primary Audio stream)
-[new in 0.0.2,updated in 0.0.3]
+[new in 0.0.2, updated in 0.0.3]
 
 Command:       PROV <Priority> <Media>
 Responses:     220 - Media available for receive
