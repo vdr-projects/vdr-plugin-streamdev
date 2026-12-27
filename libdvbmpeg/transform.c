@@ -675,8 +675,10 @@ int filter_pes (uint8_t *buf, int count, p2p *p, int (*func)(p2p *p))
 					    == PTS_ONLY){
 						while (c < count && 
 						       p->which < 7){
-							p->pts[p->which-2] =
-								buf[c];
+							int i = p->which-2; // just to address compiler warnings
+							if (0 <= i && i < sizeof(p->pts))
+								p->pts[i] =
+									buf[c];
 							p->buf[p->found] = 
 								buf[c];
 							c++;
@@ -689,9 +691,9 @@ int filter_pes (uint8_t *buf, int count, p2p *p, int (*func)(p2p *p))
 						   == PTS_DTS){
 						while (c < count && 
 						       p->which< 12){
-							if (p->which< 7)
-								p->pts[p->which
-								      -2] =
+							int i = p->which-2; // just to address compiler warnings
+							if (0 <= i && i < sizeof(p->pts))
+								p->pts[i] =
 									buf[c];
 							p->buf[p->found] = 
 								buf[c];
@@ -1516,8 +1518,10 @@ void get_pes (uint8_t *buf, int count, p2p *p, void (*func)(p2p *p))
 					    == PTS_ONLY){
 						while (c < count && 
 						       p->which < 7){
-							p->pts[p->which-2] =
-								buf[c];
+							int i = p->which-2; // just to address compiler warnings
+							if (0 <= i && i < sizeof(p->pts))
+								p->pts[i] =
+									buf[c];
 							p->buf[p->found] = 
 								buf[c];
 							c++;
@@ -1530,9 +1534,9 @@ void get_pes (uint8_t *buf, int count, p2p *p, void (*func)(p2p *p))
 						   == PTS_DTS){
 						while (c < count && 
 						       p->which< 12){
-							if (p->which< 7)
-								p->pts[p->which
-								      -2] =
+							int i = p->which-2; // just to address compiler warnings
+							if (0 <= i && i < sizeof(p->pts))
+								p->pts[i] =
 									buf[c];
 							p->buf[p->found] = 
 								buf[c];
