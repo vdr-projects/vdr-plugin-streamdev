@@ -10,7 +10,7 @@
 
 using namespace std;
 
-const char *VERSION = "0.6.6";
+const char *VERSION = "1.0.0 RC1";
 
 const char cMenuEditIpItem::IpCharacters[] = "0123456789.";
 

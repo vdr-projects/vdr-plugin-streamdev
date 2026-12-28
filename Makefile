@@ -18,7 +18,9 @@ VERSION = $(shell grep 'const char \*VERSION *=' common.c | awk '{ print $$5 }' 
 PKGCFG = $(if $(VDRDIR),$(shell pkg-config --variable=$(1) $(VDRDIR)/vdr.pc),$(shell pkg-config --variable=$(1) vdr || pkg-config --variable=$(1) ../../../vdr.pc))
 LIBDIR = $(call PKGCFG,libdir)
 LOCDIR = $(call PKGCFG,locdir)
+CFGDIR = $(call PKGCFG,configdir)
 PLGCFG = $(call PKGCFG,plgcfg)
+RESDIR = $(call PKGCFG,resdir)
 #
 TMPDIR ?= /tmp
 
@@ -67,26 +69,35 @@ all: client server
 
 ### Targets:
 
+.PHONY: client
 client:
 	$(Q)$(MAKE) --no-print-directory -C ./tools
 	$(Q)$(MAKE) --no-print-directory -C ./client
 
+.PHONY: server
 server:
 	$(Q)$(MAKE) --no-print-directory -C ./tools
 	$(Q)$(MAKE) --no-print-directory -C ./libdvbmpeg
 	$(Q)$(MAKE) --no-print-directory -C ./remux
 	$(Q)$(MAKE) --no-print-directory -C ./server
 
+.PHONY: install-client
 install-client: client
 	$(Q)$(MAKE) --no-print-directory -C ./client install
-	$(Q)# installs to $(LIBDIR)/libvdr-streamdev-client.so.$(APIVERSION)
+	$(Q)# installs to $(DESTDIR)$(LIBDIR)/libvdr-streamdev-client.so.$(APIVERSION)
 
+.PHONY: install-server
 install-server: server
 	$(Q)$(MAKE) --no-print-directory -C ./server install
-	$(Q)# installs to $(LIBDIR)/libvdr-streamdev-server.so.$(APIVERSION)
+	$(Q)# installs to $(DESTDIR)$(LIBDIR)/libvdr-streamdev-server.so.$(APIVERSION)
+	@echo IN $(DESTDIR)$(CFGDIR)/plugins/$(PLUGIN)-server
+	$(Q)mkdir -p $(DESTDIR)$(CFGDIR)/plugins/$(PLUGIN)-server
+	$(Q)cp -a streamdev-server/* $(DESTDIR)$(CFGDIR)/plugins/$(PLUGIN)-server
 
+.PHONY: install
 install: install-client install-server
 
+.PHONY: dist
 dist: clean
 	@-rm -rf $(TMPDIR)/$(ARCHIVE)
 	@mkdir $(TMPDIR)/$(ARCHIVE)
@@ -95,6 +106,7 @@ dist: clean
 	@-rm -rf $(TMPDIR)/$(ARCHIVE)
 	@echo Distribution package created as $(PACKAGE).tgz
 
+.PHONY: clean
 clean:
 	$(Q)$(MAKE) --no-print-directory -C ./tools clean
 	$(Q)$(MAKE) --no-print-directory -C ./libdvbmpeg clean

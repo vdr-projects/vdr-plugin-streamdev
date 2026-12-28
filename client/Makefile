@@ -70,6 +70,7 @@ $(I18Nmsgs): $(DESTDIR)$(LOCDIR)/%/LC_MESSAGES/vdr-$(PLUGIN).mo: $(PODIR)/%.mo
 .PHONY: i18n
 i18n: $(I18Nmo) $(I18Npot)
 
+.PHONY: install-i18n
 install-i18n: $(I18Nmsgs)
 
 ### Targets:
@@ -78,12 +79,15 @@ $(SOFILE): $(CLIENTOBJS) $(COMMONOBJS) ../tools/sockettools.a
 	@echo LD client/ $@
 	$(Q)$(CXX) $(CXXFLAGS) $(LDFLAGS) -shared $^ -o $@
 
+.PHONY: install-lib
 install-lib: $(SOFILE)
 	@echo IN client/ $(DESTDIR)$(LIBDIR)/$^.$(APIVERSION)
 	$(Q)install -D $^ $(DESTDIR)$(LIBDIR)/$^.$(APIVERSION)
 
+.PHONY: install
 install: install-lib install-i18n
 
+.PHONY: clean
 clean:
 	@-rm -f $(PODIR)/*.mo $(PODIR)/*.pot
 	@-rm -f $(COMMONOBJS) $(CLIENTOBJS) $(DEPFILE) *.so *.tgz core* *~
