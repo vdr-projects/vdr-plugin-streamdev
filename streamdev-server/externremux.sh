@@ -40,6 +40,19 @@ ABR_MONO=64
 ###
 ### GENERAL CONFIG END
 
+### FFMPEG CONFIG START
+FFMPEG=ffmpeg
+# Default video codec (e.g. libx264/copy)
+FFMPEG_VC=libx264
+#FFMPEG_VOPTS="-preset ultrafast -crf 23 -tune zerolatency -g 25 -r 25"
+FFMPEG_VOPTS=""
+FFMPEG_FPS="25"
+
+# Default audio codec (e.g. aac/copy)
+FFMPEG_AC=aac
+# Default audio options
+FFMPEG_AOPTS="-ac 2"
+
 ### MENCODER CONFIG START
 ###
 # mencoder binary
@@ -69,7 +82,7 @@ MENCODER_FAAC_AOPTS=
 
 ### OGG CONFIG START
 ###
-# ffmpeg2theora binary 
+# ffmpeg2theora binary
 OGG=ffmpeg2theora
 # speedlevel - lower value gives better quality but is slower (0..2)
 OGG_SPEED=1
@@ -107,6 +120,31 @@ function remux_cat
 	cat 0<&3 >"$FIFO" &
 }
 
+function remux_ffmpeg
+{
+# Assemble video options
+  VC=${REMUX_PARAM_VC:-$FFMPEG_VC}
+  VOPTS=${REMUX_PARAM_VOPTS:-$FFMPEG_VOPTS}
+  FPS=${REMUX_PARAM_FPS:-$FFMPEG_FPS}
+
+# Assemble audio options
+  AC=${REMUX_PARAM_AC:-$FFMPEG_AC}
+  AOPTS=${REMUX_PARAM_AOPTS:-$FFMPEG_AOPTS}
+
+  if [ "$VC" = libx264 ]; then
+    CONTENTTYPE='video/MP2T';
+  fi
+
+	startReply
+	exec 3<&0
+
+# -g 60 	Keyframes at most 60 frames apart (increase receive entry points)
+# -r 24 Force the frame rate of the output file to 24 fps
+# -tune zerolatency: turns off B-frames and cuts the delay inside the encoder
+# -c:a aac -b:a 128k Encode the audio to AAC at 128 kbps
+
+  $FFMPEG -loglevel warning -fflags nobuffer -f mpegts -analyzeduration 2.2M -probesize 10M -i pipe:3 -map 0:v -map 0:a:0 -c:v $VC -preset ultrafast -crf 23 -tune zerolatency -g 60 -r $FPS -c:a $AC $AOPTS -f mpegts pipe:4 4>"$FIFO" &
+}
 function remux_mencoder
 {
 	# lavc may be used for video and audio
@@ -133,7 +171,7 @@ function remux_mencoder
 				${VBR:+vbitrate=$VBR}
 			)
 			[ ${#LAVCOPTS[*]} -gt 0 ] && VOPTS=$(IFS=:; echo -lavcopts "${LAVCOPTS[*]}")
-			;; 
+			;;
 		x264)
 			isNumeric "$HEIGHT" && [ $HEIGHT -lt 0 -a $HEIGHT -gt -8 ] && ((HEIGHT-=8))
 			isNumeric "$WIDTH" && [ $WIDTH -lt 0 -a $WIDTH -gt -8 ] && ((WIDTH-=8))
@@ -152,7 +190,7 @@ function remux_mencoder
 			;;
 	esac
 
-	# Assemble audio options 
+	# Assemble audio options
 	AC=${REMUX_PARAM_AC:-$MENCODER_AC}
 	AOPTS=${REMUX_PARAM_AOPTS}
 	case "$AC" in
@@ -163,11 +201,11 @@ function remux_mencoder
 				$(IFS=$IFS:; addOpts "$AOPTS" $MENCODER_LAVC_AOPTS)
 				${ABR:+abitrate=$ABR}
 			)
-	
+
 			[ ${#LAVCOPTS[*]} -gt 0 ] && AOPTS=$(IFS=:; echo -lavcopts "${LAVCOPTS[*]}")
 			# lavc used for video and audio decoding - wipe out VOPTS as video options became part of AOPTS
 			[ "$VC" = lavc ] && VOPTS=
-			;; 
+			;;
 		mp3lame)
 			LAMEOPTS=(
 				${AOPTS}
@@ -271,6 +309,7 @@ function startReply
 	if [ "$SERVER_PROTOCOL" = HTTP ]; then
 		# send content-type and custom headers
 		echo -ne "Content-type: ${CONTENTTYPE}\r\n"
+    echo -ne 'Access-Control-Allow-Origin: *\r\n'
 		for header in "${HEADER[@]}"; do echo -ne "$header\r\n"; done
 		echo -ne '\r\n'
 
@@ -315,6 +354,7 @@ PROG=${REMUX_PARAM_PROG:-$PROG}
 case "$PROG" in
 	cat)      remux_cat;;
 	mencoder) remux_mencoder;;
+	ffmpeg)   remux_ffmpeg;;
 	ogg)      remux_ogg;;
 	*)        error "Unknown remuxer '$PROG'";;
 esac
